@@ -6,6 +6,8 @@ import org.telegram.ui.Cells.ChatMessageCell
 import ru.n08i40k.uname_in_name.Plugin
 import ru.n08i40k.uname_in_name.hook.HookBundle
 import ru.n08i40k.uname_in_name.hook.InstallHook
+import ru.n08i40k.uname_in_name.util.getCurrentUser
+import ru.n08i40k.uname_in_name.util.getPublicUsername
 import java.lang.reflect.Field
 
 class ChatMessageCellHookBundle : HookBundle() {
@@ -29,15 +31,8 @@ class ChatMessageCellHookBundle : HookBundle() {
 
             val cell = param.thisObject as ChatMessageCell
 
-            val currentUser = cell.currentUser
-                ?: return@before
-
-            val username = currentUser.username.takeUnless(String::isNullOrBlank)
-                ?: currentUser.usernames
-                    .takeUnless(Collection<*>::isEmpty)
-                    ?.get(0)
-                    ?.username
-                    ?.takeUnless(String::isNullOrBlank)
+            val username = getCurrentUser(cell)
+                ?.let(::getPublicUsername)
                 ?: return@before
 
             val nameLayoutSelector =
